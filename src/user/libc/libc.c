@@ -1009,6 +1009,10 @@ long fry_getbattery(struct fry_battery_status *out) {
     return syscall1(SYS_GETBATTERY, (long)out);
 }
 
+long fry_getthermal(int32_t *out_temp_c) {
+    return syscall1(25, (long)out_temp_c); /* SYS_GETTHERMAL */
+}
+
 long fry_fb_info(struct fry_fb_info *info) {
     return syscall1(SYS_FB_INFO, (long)info);
 }

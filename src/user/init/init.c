@@ -75,6 +75,41 @@ int main(void) {
     };
     int gui_failures = 0;
     printf("init: pid=%ld\n", fry_getpid());
+
+    /* Framebuffer Splash */
+    struct fry_fb_info fbi;
+    if (fry_fb_info(&fbi) == 0 && fry_fb_map() >= 0) {
+        uint32_t *fb = (uint32_t*)(uintptr_t)fbi.user_base;
+        for (uint32_t y = 0; y < fbi.height; y++) {
+            for (uint32_t x = 0; x < fbi.width; x++) {
+                fb[y * fbi.stride + x] = 0x050810; // Dark background
+            }
+        }
+
+        // Draw a simple TaterTOS logo/text box
+        int box_w = 400, box_h = 100;
+        int box_x = (fbi.width - box_w) / 2;
+        int box_y = (fbi.height - box_h) / 2;
+
+        for (int y = box_y; y < box_y + box_h; y++) {
+            for (int x = box_x; x < box_x + box_w; x++) {
+                fb[y * fbi.stride + x] = 0x242B40; // Logo background
+            }
+        }
+
+        // Quick visual border
+        for (int x = box_x; x < box_x + box_w; x++) {
+            fb[box_y * fbi.stride + x] = 0xFF8000; // Orange top
+            fb[(box_y + box_h - 1) * fbi.stride + x] = 0xFF8000;
+        }
+        for (int y = box_y; y < box_y + box_h; y++) {
+            fb[y * fbi.stride + box_x] = 0xFF8000;
+            fb[y * fbi.stride + box_x + box_w - 1] = 0xFF8000;
+        }
+
+        fry_sleep(2500); // Wait 2.5 seconds so it's visible
+    }
+
     maybe_run_autotest("vmtest", "/VMTEST.RUN",
                        vmtest_paths, (uint32_t)(sizeof(vmtest_paths) / sizeof(vmtest_paths[0])));
     maybe_run_autotest("vmfault", "/VMFAULT.RUN",

@@ -808,6 +808,7 @@ enum {
     SYS_SETBRIGHT = 15,
     SYS_GETBRIGHT = 16,
     SYS_GETBATTERY = 17,
+    SYS_GETTHERMAL = 25,
     SYS_FB_INFO = 18,
     SYS_FB_MAP = 19,
     SYS_MOUSE_GET = 20,
@@ -2188,6 +2189,15 @@ uint64_t syscall_dispatch(uint64_t num, uint64_t a1, uint64_t a2, uint64_t a3,
                 if (acpi_battery_get(&st) != 0) return (uint64_t)-EIO;
                 struct fry_battery_status *u = (struct fry_battery_status *)(uintptr_t)a1;
                 *u = st;
+                return 0;
+            }
+        case SYS_GETTHERMAL:
+            if (!user_buf_writable(cur, a1, sizeof(int32_t))) return (uint64_t)-EFAULT;
+            {
+                int32_t temp_c;
+                if (acpi_thermal_get(&temp_c) != 0) return (uint64_t)-EIO;
+                int32_t *u = (int32_t *)(uintptr_t)a1;
+                *u = temp_c;
                 return 0;
             }
         case SYS_FB_INFO: {

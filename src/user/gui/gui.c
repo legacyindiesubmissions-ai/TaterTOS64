@@ -936,17 +936,29 @@ static void draw_window(int slot) {
     int active = (slot == top_slot());
     int wx = w->x, wy = w->y, ww = w->w, wh = w->h;
 
-    /* shadow */
-    gfx_fill(&backbuffer, wx + 3, wy + 3, ww, wh, 0x050810);
+    /* window shadow */
+    if (active) {
+        gfx_fill(&backbuffer, wx + 6, wy + 6, ww, wh, 0x050810);
+    } else {
+        gfx_fill(&backbuffer, wx + 3, wy + 3, ww, wh, 0x0A0C13);
+    }
 
     /* outer border — violet if active */
     uint32_t border_col = active ? COL_ACCENT : 0x2A2F3A;
     gfx_rect(&backbuffer, wx, wy, ww, wh, border_col);
 
+    /* inner border highlight */
+    if (active) {
+        gfx_rect(&backbuffer, wx + 1, wy + 1, ww - 2, wh - 2, 0x303040);
+    }
+
     /* title bar gradient */
     uint32_t tb_col = active ? COL_WIN_ACTIVE : COL_WIN_INACTIVE;
     uint32_t tb_hi  = active ? 0x242B40 : 0x181C26;
     gfx_gradient_h(&backbuffer, wx+1, wy+1, ww-2, TITLE_H-1, tb_hi, tb_col);
+
+    /* title bar bottom shadow */
+    gfx_fill(&backbuffer, wx+1, wy+TITLE_H-1, ww-2, 1, 0x000000);
 
     /* violet left accent for active */
     if (active)
@@ -1052,6 +1064,13 @@ static void draw_taskbar(int screen_w, int screen_h, int mx, int my,
     snprintf(clk, sizeof(clk), "%lld:%02lld:%02lld", (long long)h, (long long)m, (long long)secs);
     int clk_x = screen_w - (int)strlen(clk)*8 - 8;
     gfx_draw_text(&backbuffer, clk_x, ty+10, clk, COL_ACCENT2, COL_TRANSPARENT);
+
+    /* force taskbar redraw every second */
+    static long last_secs = 0;
+    if (secs != last_secs) {
+        last_secs = secs;
+        g_needs_full_redraw = 1;
+    }
 }
 
 // Start menu

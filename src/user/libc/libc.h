@@ -223,6 +223,7 @@ char *gets_bounded(char *buf, int max);
 long fry_setbrightness(uint32_t percent);
 long fry_getbrightness(void);
 long fry_getbattery(struct fry_battery_status *out);
+long fry_getthermal(int32_t *out_temp_c);
 struct fry_fb_info {
     uint64_t phys;
     uint64_t size;

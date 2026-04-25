@@ -2357,6 +2357,29 @@ void acpi_nvme_dsm_for_pci(uint8_t bus, uint8_t slot, uint8_t func) {
     (void)bus;
 }
 
+int acpi_thermal_get(int32_t *temp_c) {
+    struct acpi_node *root = ns_root();
+    if (!root) return -1;
+    struct acpi_node *stack[64];
+    uint32_t sp = 0;
+    stack[sp++] = root;
+    while (sp) {
+        struct acpi_node *tz = stack[--sp];
+        if (tz->type == ACPI_NODE_THERMAL) {
+            struct acpi_object *tmp = 0;
+            if (eval_path_obj(tz, "TMP", &tmp) == 0 && tmp) {
+                uint64_t t = obj_to_int(tmp);
+                *temp_c = (int32_t)(t / 10) - 273;
+                return 0;
+            }
+        }
+        for (struct acpi_node *c = tz->first_child; c; c = c->next_sibling) {
+            if (sp < 64) stack[sp++] = c;
+        }
+    }
+    return -1;
+}
+
 void acpi_thermal_poll_once(void) {
     struct acpi_node *root = ns_root();
     if (!root) return;
