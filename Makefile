@@ -334,22 +334,22 @@ OH264_INC = -I$(OH264_DIR)/shim -I$(OH264_DIR)/common/inc -I$(OH264_DIR)/decoder
   -I$(OH264_DIR)/decoder/plus/inc -I$(OH264_DIR)/api/wels
 
 $(OH264_DIR)/common/src/%.o: $(OH264_DIR)/common/src/%.cpp
-	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Wno-unused-parameter -c $< -o $@
+	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/include -Isrc/user/libc -Isrc/user/apps/openh264/shim -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
 
 $(OH264_DIR)/decoder/core/src/%.o: $(OH264_DIR)/decoder/core/src/%.cpp
-	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Wno-unused-parameter -c $< -o $@
+	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/include -Isrc/user/libc -Isrc/user/apps/openh264/shim -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
 
 $(OH264_DIR)/decoder/plus/src/%.o: $(OH264_DIR)/decoder/plus/src/%.cpp
-	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Wno-unused-parameter -c $< -o $@
+	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/include -Isrc/user/libc -Isrc/user/apps/openh264/shim -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
 
 $(OH264_DIR)/cxxrt.o: $(OH264_DIR)/cxxrt.cpp
-	$(CXX) $(UCXXFLAGS) -Isrc/include -c $< -o $@
+	$(CXX) $(UCXXFLAGS) -Isrc/include -Isrc/user/libc -Isrc/user/apps/openh264/shim -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
 
 $(OH264_DIR)/wels_thread_stubs.o: $(OH264_DIR)/wels_thread_stubs.cpp
-	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Wno-unused-parameter -c $< -o $@
+	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/include -Isrc/user/libc -Isrc/user/apps/openh264/shim -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
 
 src/user/apps/ts_h264_wrap.o: src/user/apps/ts_h264_wrap.cpp
-	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/include -Isrc/user/apps -c $< -o $@
+	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/include -Isrc/user/apps -Isrc/user/libc -Isrc/user/apps/openh264/shim -c $< -o $@
 
 # libopus: compile with config header
 OPUS_INC = -DHAVE_CONFIG_H -I$(OPUS_DIR) -I$(OPUS_DIR)/include -I$(OPUS_DIR)/celt -I$(OPUS_DIR)/silk -Isrc/user/apps/mbedtls/shim

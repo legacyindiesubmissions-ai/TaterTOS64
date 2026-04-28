@@ -15,6 +15,9 @@
 #include <fry_input.h>
 #include "../../shared/wifi_abi.h"
 
+#if defined(__cplusplus)
+extern "C" {
+#endif
 size_t strlen(const char *s);
 int strcmp(const char *a, const char *b);
 int strncmp(const char *a, const char *b, size_t n);
@@ -924,6 +927,9 @@ int sched_get_priority_max(int policy);
 int sched_yield(void);
 
 #ifdef __cplusplus
+#if defined(__cplusplus)
+}
+#endif
 static inline bool operator==(const pthread_t &lhs, const pthread_t &rhs) {
     return lhs._thr.tid == rhs._thr.tid;
 }

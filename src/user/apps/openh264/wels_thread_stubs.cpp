@@ -91,7 +91,9 @@ void WelsSleep(unsigned int ms) {
 }
 
 WELS_THREAD_HANDLE WelsThreadSelf(void) {
-    return (WELS_THREAD_HANDLE)0;
+    pthread_t dummy;
+    memset(&dummy, 0, sizeof(dummy));
+    return dummy;
 }
 
 /* ---- Decoder-specific thread/event/semaphore stubs ---- */

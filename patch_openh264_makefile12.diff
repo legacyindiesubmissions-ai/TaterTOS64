@@ -1,0 +1,27 @@
+--- Makefile
++++ Makefile
+@@ -330,7 +330,7 @@
+
+ # OpenH264: compile C++ decoder with shim headers
+ OH264_INC = -I$(OH264_DIR)/shim -I$(OH264_DIR)/common/inc -I$(OH264_DIR)/decoder/core/inc \
+   -I$(OH264_DIR)/decoder/plus/inc -I$(OH264_DIR)/api/wels
+
+ $(OH264_DIR)/common/src/%.o: $(OH264_DIR)/common/src/%.cpp
+-	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/user/libc -I/opt/cross/x86_64-elf/include/c++/11.4.0 -I/opt/cross/x86_64-elf/include/c++/11.4.0/x86_64-elf -I/opt/cross/lib/gcc/x86_64-elf/11.4.0/include -I/opt/cross/lib/gcc/x86_64-elf/11.4.0/include-fixed -I/opt/cross/x86_64-elf/include -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
++	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/user/libc -Isrc/include -Isrc/include/libc -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
+
+ $(OH264_DIR)/decoder/core/src/%.o: $(OH264_DIR)/decoder/core/src/%.cpp
+-	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/user/libc -I/opt/cross/x86_64-elf/include/c++/11.4.0 -I/opt/cross/x86_64-elf/include/c++/11.4.0/x86_64-elf -I/opt/cross/lib/gcc/x86_64-elf/11.4.0/include -I/opt/cross/lib/gcc/x86_64-elf/11.4.0/include-fixed -I/opt/cross/x86_64-elf/include -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
++	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/user/libc -Isrc/include -Isrc/include/libc -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
+
+ $(OH264_DIR)/decoder/plus/src/%.o: $(OH264_DIR)/decoder/plus/src/%.cpp
+-	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/user/libc -I/opt/cross/x86_64-elf/include/c++/11.4.0 -I/opt/cross/x86_64-elf/include/c++/11.4.0/x86_64-elf -I/opt/cross/lib/gcc/x86_64-elf/11.4.0/include -I/opt/cross/lib/gcc/x86_64-elf/11.4.0/include-fixed -I/opt/cross/x86_64-elf/include -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
++	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/user/libc -Isrc/include -Isrc/include/libc -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
+
+ $(OH264_DIR)/cxxrt.o: $(OH264_DIR)/cxxrt.cpp
+-	$(CXX) $(UCXXFLAGS) -Isrc/include -Isrc/user/libc -I/opt/cross/x86_64-elf/include/c++/11.4.0 -I/opt/cross/x86_64-elf/include/c++/11.4.0/x86_64-elf -I/opt/cross/lib/gcc/x86_64-elf/11.4.0/include -I/opt/cross/lib/gcc/x86_64-elf/11.4.0/include-fixed -I/opt/cross/x86_64-elf/include -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
++	$(CXX) $(UCXXFLAGS) -Isrc/include -Isrc/user/libc -Isrc/include/libc -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
+
+ $(OH264_DIR)/wels_thread_stubs.o: $(OH264_DIR)/wels_thread_stubs.cpp
+-	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/user/libc -I/opt/cross/x86_64-elf/include/c++/11.4.0 -I/opt/cross/x86_64-elf/include/c++/11.4.0/x86_64-elf -I/opt/cross/lib/gcc/x86_64-elf/11.4.0/include -I/opt/cross/lib/gcc/x86_64-elf/11.4.0/include-fixed -I/opt/cross/x86_64-elf/include -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@
++	$(CXX) $(UCXXFLAGS) $(OH264_INC) -Isrc/user/libc -Isrc/include -Isrc/include/libc -Wno-unused-parameter -D_GLIBCXX_HAS_GTHREADS=0 -c $< -o $@

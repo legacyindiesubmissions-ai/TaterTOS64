@@ -1,0 +1,5 @@
+--- /app/tools/host/bin/x86_64-elf-ld
++++ /app/tools/host/bin/x86_64-elf-ld
+@@ -1 +1 @@
+-placeholder
++placeholder
