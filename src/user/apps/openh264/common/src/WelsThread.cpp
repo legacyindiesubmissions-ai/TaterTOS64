@@ -43,9 +43,9 @@
 namespace WelsCommon {
 
 CWelsThread::CWelsThread() :
-  m_hThread (0),
   m_bRunning (false),
   m_bEndFlag (false) {
+  memset(&m_hThread, 0, sizeof(m_hThread));
 
   WelsEventOpen (&m_hEvent);
   WelsMutexInit(&m_hMutex);

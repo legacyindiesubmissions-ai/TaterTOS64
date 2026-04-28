@@ -32,9 +32,9 @@ static int ts_shadow_get_root(struct ts_dom_ctx *dom, int host_id);
 /* Constants                                                           */
 /* ================================================================== */
 
-#define TS_MAX_NODES         8192
-#define TS_MAX_LINKS          512
-#define TS_MAX_TEXT_BUF    131072  /* 128KB text storage */
+#define TS_MAX_NODES         65536
+#define TS_MAX_LINKS          4096
+#define TS_MAX_TEXT_BUF    2097152  /* 128KB text storage */
 #define TS_FONT_W               8  /* 8x16 bitmap font */
 #define TS_FONT_H              16
 #define TS_DEFAULT_MARGIN      8   /* default page margin */
@@ -83,7 +83,7 @@ enum ts_node_type {
 /* Box model                                                           */
 /* ================================================================== */
 
-#define TS_MAX_BOXES 512
+#define TS_MAX_BOXES 16384
 
 struct ts_block_box {
     /* CSS box model properties (pixels) */
@@ -3347,14 +3347,14 @@ static void ts_doc_build_from_dom(struct ts_document *doc,
 static void ts_doc__layout_flex_children(struct ts_document *doc,
                                           int container_idx) {
     struct ts_block_box *container = &doc->boxes[container_idx];
-    int children[64];
+    int children[256];
     int child_count = 0;
     int j;
 
     /* Collect direct child boxes */
     for (j = 0; j < doc->box_count; j++) {
         if (doc->boxes[j].parent_box == container_idx) {
-            if (child_count < 64) children[child_count++] = j;
+            if (child_count < 256) children[child_count++] = j;
         }
     }
     if (child_count == 0) return;
@@ -3362,7 +3362,7 @@ static void ts_doc__layout_flex_children(struct ts_document *doc,
     if (container->flex_direction == 0) {
         /* === flex-direction: row === */
         int avail = container->content_w;
-        int main_sizes[64];
+        int main_sizes[256];
         int total_basis = 0;
         int total_grow = 0;
         int remaining, total_after;
@@ -3492,7 +3492,7 @@ static void ts_doc__layout_flex_children(struct ts_document *doc,
 static void ts_doc__layout_grid_children(struct ts_document *doc,
                                           int container_idx) {
     struct ts_block_box *container = &doc->boxes[container_idx];
-    int children[64];
+    int children[256];
     int child_count = 0;
     int col_sizes[8], row_heights[8];
     int col_pos[9], row_pos[9];
@@ -3505,7 +3505,7 @@ static void ts_doc__layout_grid_children(struct ts_document *doc,
     /* Collect direct child boxes */
     for (j = 0; j < doc->box_count; j++) {
         if (doc->boxes[j].parent_box == container_idx) {
-            if (child_count < 64) children[child_count++] = j;
+            if (child_count < 256) children[child_count++] = j;
         }
     }
     if (child_count == 0) return;

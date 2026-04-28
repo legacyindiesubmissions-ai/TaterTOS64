@@ -38,6 +38,20 @@ static int cur_row, cur_col;
 static char input_line[256];
 static int input_pos;
 
+#define HISTORY_MAX 16
+static char history[HISTORY_MAX][256];
+static int hist_head = 0;
+static int hist_tail = 0;
+static int hist_cur = 0;
+
+static const char *cmds[] = {
+    "ls", "cd", "cat", "echo", "mkdir", "rm", "touch", "write", "clear",
+    "reboot", "shutdown", "help", "pwd", "acpibreak", "exit", "quit",
+    "storage", "mounts", "mountdbg", "vfsdbg", "nvmefix", "eth", "dhcp",
+    "netstat", "ping", "wifi", "wdiag", "wd2", "wd3", "wcmd", "wc", "wh",
+    "wl", "sram", "wdeep", "wverify", NULL
+};
+
 /* Working directory */
 static char cwd[128] = "/";
 
@@ -704,10 +718,79 @@ static void cmd_netstat(void) {
 
 static void cmd_ping(int argc, char **argv) {
     if (argc < 2) {
-        term_printf("usage: ping <ip>\n");
+        term_printf("usage: ping <ip|hostname>\n");
         return;
     }
-    term_printf("ping: not yet implemented (need DHCP first)\n");
+
+    uint32_t ip;
+    if (fry_dns_resolve(argv[1], &ip) < 0) {
+        term_printf("ping: failed to resolve '%s'\n", argv[1]);
+        return;
+    }
+
+    uint8_t a = ip & 0xFF;
+    uint8_t b = (ip >> 8) & 0xFF;
+    uint8_t c = (ip >> 16) & 0xFF;
+    uint8_t d = (ip >> 24) & 0xFF;
+
+    term_printf("PING %d.%d.%d.%d\n", a, b, c, d);
+
+    long fd = fry_socket(AF_INET, SOCK_DGRAM, 1); /* IPPROTO_ICMP is 1 */
+    if (fd < 0) {
+        term_printf("ping: fry_socket failed (%ld)\n", fd);
+        return;
+    }
+
+    struct fry_sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_addr = ip;
+
+    /* Construct a basic ICMP Echo Request */
+    uint8_t packet[64] = {0};
+    packet[0] = 8; /* Type: Echo Request */
+    packet[1] = 0; /* Code */
+    packet[2] = 0; /* Checksum (placeholder) */
+    packet[3] = 0; /* Checksum */
+    packet[4] = 0; /* Identifier */
+    packet[5] = 1;
+    packet[6] = 0; /* Sequence Number */
+    packet[7] = 1;
+
+    /* Fill with some data */
+    for (int i = 8; i < 64; i++) packet[i] = i;
+
+    /* Simple checksum calculation */
+    uint32_t sum = 0;
+    uint16_t *ptr = (uint16_t*)packet;
+    for (int i = 0; i < 32; i++) {
+        sum += fry_ntohs(ptr[i]);
+    }
+    sum = (sum >> 16) + (sum & 0xFFFF);
+    sum += (sum >> 16);
+    uint16_t checksum = (uint16_t)~sum;
+    packet[2] = (checksum >> 8) & 0xFF;
+    packet[3] = checksum & 0xFF;
+
+    long sent = fry_sendto(fd, packet, sizeof(packet), 0, &addr);
+    if (sent < 0) {
+        term_printf("ping: sendto failed (%ld)\n", sent);
+        fry_close(fd);
+        return;
+    }
+
+    uint8_t buf[128];
+    struct fry_sockaddr_in src_addr;
+    long recvd = fry_recvfrom(fd, buf, sizeof(buf), 0, &src_addr);
+    if (recvd < 0) {
+        term_printf("ping: recvfrom failed or timed out (%ld)\n", recvd);
+    } else {
+        term_printf("ping: received %ld bytes from %d.%d.%d.%d\n", recvd,
+            src_addr.sin_addr & 0xFF, (src_addr.sin_addr >> 8) & 0xFF,
+            (src_addr.sin_addr >> 16) & 0xFF, (src_addr.sin_addr >> 24) & 0xFF);
+    }
+
+    fry_close(fd);
 }
 
 static void cmd_wifi_reset(void) {
@@ -1455,8 +1538,74 @@ static void handle_key(char c) {
         needs_redraw = 1;
     }
 
+    if (c == '\t') { // Tab completion
+        input_line[input_pos] = 0;
+        int match_idx = -1;
+        int match_count = 0;
+        for (int i = 0; cmds[i] != NULL; i++) {
+            if (strncmp(input_line, cmds[i], input_pos) == 0) {
+                match_idx = i;
+                match_count++;
+            }
+        }
+        if (match_count == 1) {
+            int len = strlen(cmds[match_idx]);
+            for (int i = input_pos; i < len; i++) {
+                input_line[input_pos++] = cmds[match_idx][i];
+                term_putc(cmds[match_idx][i]);
+            }
+            input_line[input_pos++] = ' ';
+            term_putc(' ');
+        } else if (match_count > 1) {
+            term_putc('\n');
+            for (int i = 0; cmds[i] != NULL; i++) {
+                if (strncmp(input_line, cmds[i], input_pos) == 0) {
+                    term_printf("%s ", cmds[i]);
+                }
+            }
+            term_putc('\n');
+            print_prompt();
+            for (int i = 0; i < input_pos; i++) term_putc(input_line[i]);
+        }
+        return;
+    }
+
+    if (c == 0x11 || c == 0x12) { // Up/Down arrows mapped temporarily or use history
+        if (c == 0x11) { // Up
+            if (hist_cur != hist_tail) {
+                hist_cur = (hist_cur - 1 + HISTORY_MAX) % HISTORY_MAX;
+                while(input_pos > 0) { term_putc('\b'); input_pos--; }
+                strncpy(input_line, history[hist_cur], 255);
+                input_pos = strlen(input_line);
+                for(int i=0; i<input_pos; i++) term_putc(input_line[i]);
+            }
+        } else if (c == 0x12) { // Down
+            if (hist_cur != hist_head) {
+                hist_cur = (hist_cur + 1) % HISTORY_MAX;
+                while(input_pos > 0) { term_putc('\b'); input_pos--; }
+                if (hist_cur != hist_head) {
+                    strncpy(input_line, history[hist_cur], 255);
+                    input_pos = strlen(input_line);
+                    for(int i=0; i<input_pos; i++) term_putc(input_line[i]);
+                } else {
+                    input_line[0] = 0;
+                    input_pos = 0;
+                }
+            }
+        }
+        return;
+    }
+
     if (c == '\n') {
         input_line[input_pos] = 0;
+
+        if (input_pos > 0) {
+            strncpy(history[hist_head], input_line, 255);
+            hist_head = (hist_head + 1) % HISTORY_MAX;
+            if (hist_head == hist_tail) hist_tail = (hist_tail + 1) % HISTORY_MAX;
+            hist_cur = hist_head;
+        }
+
         term_putc('\n');
         execute_command();
         input_pos = 0;
@@ -1614,7 +1763,15 @@ static void process_input_stream(void) {
                 } else if (hdr.type == TW_MSG_KEY_EVENT && need == (int)sizeof(tw_msg_key_t)) {
                     tw_msg_key_t kev;
                     memcpy(&kev, input_stream, sizeof(kev));
-                    handle_key((char)kev.ascii);
+                    if (kev.flags == 1) { // PRESSED
+                        if (kev.vk == 0x110u) { // FRY_VK_UP
+                            handle_key(0x11);
+                        } else if (kev.vk == 0x111u) { // FRY_VK_DOWN
+                            handle_key(0x12);
+                        } else if (kev.ascii) {
+                            handle_key((char)kev.ascii);
+                        }
+                    }
                 } else if (hdr.type == TW_MSG_MOUSE_EVENT && need == (int)sizeof(tw_msg_mouse_t)) {
                     tw_msg_mouse_t mm;
                     memcpy(&mm, input_stream, sizeof(mm));

@@ -5,7 +5,7 @@
 #include "../libc/taterwin.h"
 
 #define INIT_W 400
-#define INIT_H 260
+#define INIT_H 284
 
 /* Fallback pixel buffer used only if SHM allocation fails */
 static uint32_t fallback_pixels[INIT_W * INIT_H];
@@ -53,9 +53,17 @@ static void render(gfx_ctx_t *ctx) {
         gfx_draw_text(ctx, 10, 108, "Battery:   unavailable", 0x888888, 0xFF000000);
     }
 
+    int32_t temp;
+    if (fry_getthermal(&temp) == 0) {
+        snprintf(buf, sizeof(buf), "Thermal:   %d C", temp);
+        gfx_draw_text(ctx, 10, 140, buf, 0xFF8080, 0xFF000000);
+    } else {
+        gfx_draw_text(ctx, 10, 140, "Thermal:   unavailable", 0x888888, 0xFF000000);
+    }
+
     /* Storage Info */
     struct fry_storage_info sto;
-    int sto_y = 140;
+    int sto_y = 164;
     memset(&sto, 0, sizeof(sto));
 
     if (fry_storage_info(&sto) == 0) {

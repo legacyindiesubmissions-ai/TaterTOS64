@@ -31,6 +31,11 @@
 
 #define MINIMP4_IMPLEMENTATION
 #include "minimp4.h"
+// Thread-local storage shim for stb_image
+extern "C" void *__emutls_get_address(void *arg) {
+    return (void *)0;
+}
+
 
 #include <opus.h>
 #include <stdint.h>

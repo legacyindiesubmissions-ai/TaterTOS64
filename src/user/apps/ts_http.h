@@ -42,12 +42,12 @@
 /* Constants                                                           */
 /* ================================================================== */
 
-#define TS_HTTP_MAX_HEADERS      64
+#define TS_HTTP_MAX_HEADERS      128
 #define TS_HTTP_MAX_HEADER_NAME  64
-#define TS_HTTP_MAX_HEADER_VALUE 512
-#define TS_HTTP_RECV_BUF         8192
+#define TS_HTTP_MAX_HEADER_VALUE 4096
+#define TS_HTTP_RECV_BUF         32768
 #define TS_HTTP_MAX_REDIRECTS    5
-#define TS_HTTP_MAX_BODY         (4 * 1024 * 1024)  /* 4MB max response */
+#define TS_HTTP_MAX_BODY         (16 * 1024 * 1024)  /* 4MB max response */
 #define TS_HTTP_CONNECT_TIMEOUT  10000  /* 10 seconds */
 #define TS_HTTP_RECV_TIMEOUT     30000  /* 30 seconds */
 
